@@ -9,7 +9,7 @@ There is nothing to deploy: subscribe, get an API key, and call the API.
 
 - Base URL: `https://api.llmlinq.com/finding-converter/v1`
 - Authentication: API key, `Authorization: Bearer llq_live_...`
-- Endpoints: `POST /asff-to-ocsf`, `POST /ocsf-to-asff`, `POST /validate`, `GET /mappings`
+- Endpoints: `POST /asff-to-ocsf`, `POST /ocsf-to-asff`, `POST /validate`, `GET /mappings`, `GET /usage`
 - OCSF versions: reads 1.0 to 1.10, writes 1.1 to 1.10
 - Input: single findings, arrays, NDJSON, `{"Findings": [...]}` bodies and EventBridge Security Hub events
 
@@ -85,31 +85,24 @@ Only fields the chosen release defines, and has not retired, are written.
 
 1. On the product's AWS Marketplace page, choose **View purchase options**, pick
    a contract term, and subscribe.
-2. Choose **Set up your account**. AWS sends you to
-   `https://cloud.llmlinq.com/aws/finding-converter/register`.
-3. **Sign in**, or **Create an account**. Any email address works, including a
-   work address. The screen names the account the subscription will be attached
-   to - check it, then confirm. An AWS account cannot be moved to a different
-   account afterwards.
-4. Wait for activation. The page shows the subscription as pending until AWS
-   confirms it. Leave the page open; it finishes on its own.
-5. **Copy the API key.** It starts with `llq_live_` and is shown **once**. Store
-   it in a secret manager.
+2. Choose **Set up your account**. AWS opens our setup page.
+3. Enter your **email address** and submit. There is no account to create.
+4. **Check your email.** Your API key and usage instructions arrive once AWS
+   confirms the subscription, usually within a few minutes and at most about an
+   hour. The key starts with `llq_live_`. Store it in a secret manager.
 
-Your key, subscription state and usage stay available at
-`https://cloud.llmlinq.com/aws/finding-converter/configure`.
-
-**Lost the key?** Rotate it on the same page. The old key stops working
-immediately. Only a hash of the key is stored, so it is replaced, never
-recovered.
+**Lost the key, or no email?** Choose **Set up your account** again from your
+AWS Marketplace subscription. You can give another address and ask for a new
+key; the old key stops working. Only a hash of the key is stored, so it is
+replaced, never recovered.
 
 ### 3.1 Free trial
 
 Once offered on the listing, choose **Try for free** instead of a contract term,
-then follow steps 2 to 5 above.
+then follow steps 2 to 4 above.
 
 - **No charge.** Neither the contract fee nor usage is billed during the trial.
-- **Allowance:** 10,000 findings converted. The configure page shows how many
+- **Allowance:** 10,000 findings converted. `GET /usage` shows how many
   are used. Past it, conversions return `403 trial_limit_reached`. A request
   that would cross the allowance is refused whole, not cut short, and the
   message says how many findings you may still send. `/validate` and
@@ -117,8 +110,8 @@ then follow steps 2 to 5 above.
 - **Length:** 30 days. One trial per AWS account.
 - **It does not convert on its own.** When it ends, calls return
   `403 subscription_inactive`. To continue, subscribe from the listing page and
-  choose **Set up your account** again, attaching it to the same account. Your
-  API key stays the same.
+  choose **Set up your account** again. Your API key stays the same unless you ask
+  for a new one.
 
 ---
 
@@ -477,7 +470,7 @@ findings converted.
   never counted.
 - The allowance runs per calendar month in UTC and resets at 00:00 UTC on the
   first of each month. Unused allowance does not carry over.
-- The configure page shows this month's use of the allowance, when it resets,
+- `GET /usage` shows this month's use of the allowance, when it resets,
   and your total since you subscribed. Billed usage appears in the AWS Billing
   console.
 - A contract cannot be cancelled mid-term from the console. Turn off
@@ -500,10 +493,10 @@ not guarantee that Security Hub will accept a finding.
 | Symptom | Likely cause and fix |
 |---|---|
 | `401 api_key_required` | No `Authorization` or `X-Api-Key` header, or the value does not start with `llq_live_`. |
-| `401 invalid_api_key` | The key was rotated or mistyped. Copy the current key, or rotate it at `cloud.llmlinq.com/aws/finding-converter/configure`. |
-| `403 subscription_inactive` | The subscription has ended, or has not finished activating. Check AWS Marketplace and the configure page. |
+| `401 invalid_api_key` | The key was rotated or mistyped. Use the key from the latest email, or ask for a new one (section 3). |
+| `403 subscription_inactive` | The subscription has ended, or has not finished activating. Check the subscription in AWS Marketplace. |
 | `403 trial_limit_reached` | The free trial used its allowance. Subscribe from the listing page and set up your account again; the key stays the same. |
-| Setup page shows "We could not confirm that subscription" | Start again from **Set up your account** in the AWS Marketplace console; the setup link is single-use and expires. |
+| Setup page shows "We could not set up your subscription" | Start again from **Set up your account** in the AWS Marketplace console; the setup link is single-use and expires. |
 | "This finding names no AWS account" | The OCSF finding is about a non-AWS resource. Pass `aws_account_id`: the account it will be imported into. |
 | "ASFF needs a ProductArn ... Pass region" | The finding has no Security Hub product ARN and no AWS region. Pass `region`, or `product_arn`. |
 | "this is not an ASFF finding (it looks like OCSF)" | You called the endpoint for the other direction. Use `/ocsf-to-asff`. |
