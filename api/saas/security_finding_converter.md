@@ -110,8 +110,8 @@ then follow steps 2 to 4 above.
 - **Length:** 30 days. One trial per AWS account.
 - **It does not convert on its own.** When it ends, calls return
   `403 subscription_inactive`. To continue, subscribe from the listing page and
-  choose **Set up your account** again. Your API key stays the same unless you ask
-  for a new one.
+  choose **Set up your account** again. The box that emails you a new API key
+  starts ticked; clear it to keep using the key you have.
 
 ---
 
@@ -495,7 +495,7 @@ not guarantee that Security Hub will accept a finding.
 | `401 api_key_required` | No `Authorization` or `X-Api-Key` header, or the value does not start with `llq_live_`. |
 | `401 invalid_api_key` | The key was rotated or mistyped. Use the key from the latest email, or ask for a new one (section 3). |
 | `403 subscription_inactive` | The subscription has ended, or has not finished activating. Check the subscription in AWS Marketplace. |
-| `403 trial_limit_reached` | The free trial used its allowance. Subscribe from the listing page and set up your account again; the key stays the same. |
+| `403 trial_limit_reached` | The free trial used its allowance. Subscribe from the listing page and set up your account again. Clear the new-key box to keep the same key. |
 | Setup page shows "We could not set up your subscription" | Start again from **Set up your account** in the AWS Marketplace console; the setup link is single-use and expires. |
 | "This finding names no AWS account" | The OCSF finding is about a non-AWS resource. Pass `aws_account_id`: the account it will be imported into. |
 | "ASFF needs a ProductArn ... Pass region" | The finding has no Security Hub product ARN and no AWS region. Pass `region`, or `product_arn`. |
